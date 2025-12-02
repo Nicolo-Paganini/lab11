@@ -7,8 +7,11 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -16,6 +19,8 @@ import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+
+import java.lang.String;
 
 /**
  * Modify this small program adding new filters.
@@ -41,7 +46,20 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
+        LOWERCASE("Lowercase", s -> s.toLowerCase()),
+        COUNTCHARS("Count the number of chars", s -> Integer.toString(s.length())),
+        COUNTLINES("Count the number of lines", s -> Long.toString(s.lines().count())),
+        ALPHABETICAL("Alphabetical Order", s -> Arrays.stream(s.split(" "))
+                                                            .sorted()
+                                                            .collect(Collectors.joining("\n"))
+                                                            .toString()),
+        COUNTWORD("Count for each word", s -> Arrays.stream(s.split(" "))
+                                                            .collect(Collectors.groupingBy(Function.identity() , Collectors.counting()))
+                                                            .entrySet().stream()
+                                                            .map(entry -> entry.getKey() + " -> " + entry.getValue())
+                                                            .collect(Collectors.joining(" "))),
         IDENTITY("No modifications", Function.identity());
+
 
         private final String commandName;
         private final Function<String, String> fun;
